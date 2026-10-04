@@ -1,0 +1,15 @@
+# Environments and secrets
+.venv/
+.env
+credentials/
+service_account*.json
+*.pem
+
+# Python noise
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# OS noise
+.DS_Store
+Thumbs.db
