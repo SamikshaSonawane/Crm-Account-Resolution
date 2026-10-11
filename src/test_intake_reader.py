@@ -2,6 +2,7 @@ from intake_reader import split_intake_rows
 from intake_reader import normalize_name
 from intake_reader import next_request_number
 from intake_reader import assign_request_ids
+from intake_reader import flag_duplicate_intake
 
 fake_records = [
     {"account_name_submitted": "Adobe", "request_status": "New"},
@@ -33,5 +34,18 @@ rows = [{"request_id": ""}, {"request_id": "REQ-0003"}, {"request_id": ""}]
 out = assign_request_ids(rows, ["REQ-0003"])
 assert [r["request_id"] for r in out] == ["REQ-0004", "REQ-0003", "REQ-0005"]
 assert rows[0]["request_id"] == ""   # original untouched
+
+dup_rows = [
+    {"request_id": "REQ-0001", "account_name_submitted": "Adobe"},
+    {"request_id": "REQ-0002", "account_name_submitted": "Microsoft"},
+    {"request_id": "REQ-0003", "account_name_submitted": "adobe"},
+    {"request_id": "REQ-0004", "account_name_submitted": " ADOBE. "},
+]
+out = flag_duplicate_intake(dup_rows)
+assert [r["duplicate_intake_flag"] for r in out] == ["No", "No", "Yes", "Yes"]
+assert [r["primary_request_id"] for r in out] == ["", "", "REQ-0001", "REQ-0001"]
+assert out[2]["request_status"] == "Duplicate Intake Request"
+assert out[2]["duplicate_intake_reason"] == "Same normalized name as REQ-0001"
+assert "duplicate_intake_flag" not in dup_rows[0]  # original untouched
 
 print("All checks passed")

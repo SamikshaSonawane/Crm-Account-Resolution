@@ -3,6 +3,7 @@ from intake_reader import (
     split_intake_rows,
     normalize_name,
     assign_request_ids,
+    flag_duplicate_intake
 )
 from sheets_client import get_workbook
 
@@ -40,3 +41,15 @@ for r in eligible:
 
 for r in incomplete:
     print(r["sheet_row"], r["request_id"], "INCOMPLETE")
+
+# L5: duplicate intake flags (in memory only, no write-back yet)
+eligible = flag_duplicate_intake(eligible)
+print("--- Duplicate check ---")
+for r in eligible:
+    print(
+        r["sheet_row"],
+        r["request_id"],
+        r["normalized_account_name"],
+        r["duplicate_intake_flag"],
+        r["primary_request_id"] or "-",
+    )
