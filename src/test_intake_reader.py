@@ -3,6 +3,7 @@ from intake_reader import normalize_name
 from intake_reader import next_request_number
 from intake_reader import assign_request_ids
 from intake_reader import flag_duplicate_intake
+from intake_reader import check_generated_columns, mark_incomplete
 
 fake_records = [
     {"account_name_submitted": "Adobe", "request_status": "New"},
@@ -47,5 +48,21 @@ assert [r["primary_request_id"] for r in out] == ["", "", "REQ-0001", "REQ-0001"
 assert out[2]["request_status"] == "Duplicate Intake Request"
 assert out[2]["duplicate_intake_reason"] == "Same normalized name as REQ-0001"
 assert "duplicate_intake_flag" not in dup_rows[0]  # original untouched
+
+
+good = ["request_id", "normalized_account_name", "duplicate_intake_flag",
+        "primary_request_id", "duplicate_intake_reason", "extra"]
+check_generated_columns(good)  # must not raise
+
+try:
+    check_generated_columns(["request_id", "normalized_account_name"])
+    raise AssertionError("should have raised")
+except ValueError as e:
+    assert "duplicate_intake_flag" in str(e)
+
+inc = [{"request_id": "REQ-0006", "request_status": "New", "sheet_row": 7}]
+out = mark_incomplete(inc)
+assert out[0]["request_status"] == "Incomplete - Returned to Sales Rep"
+assert inc[0]["request_status"] == "New"  # original untouched
 
 print("All checks passed")
