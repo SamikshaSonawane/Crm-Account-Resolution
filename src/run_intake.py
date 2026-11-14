@@ -1,4 +1,5 @@
 import sys
+import gspread
 
 from intake_reader import (
     check_headers,
@@ -54,3 +55,10 @@ for u in updates:
 
 if not write_mode:
     print("DRY RUN: nothing written. Add --write to write to the Sheet.")
+else:
+    try:
+        worksheet.batch_update(updates, value_input_option="RAW")
+    except gspread.exceptions.APIError as e:
+        print(f"WRITE FAILED. Stopping. Details: {e}")
+        sys.exit(1)
+    print(f"Write complete: {len(updates)} cell updates sent.")
