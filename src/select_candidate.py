@@ -1,4 +1,4 @@
-from name_matching import name_hit_layer
+from name_matching import name_hit_layer, similarity_score
 from context_matching import context_state
 
 
@@ -63,4 +63,13 @@ def select_candidate(request, candidates):
         selected = left[0]["candidate"]
 
     reason = " | ".join(build_reason(hit) for hit in hits)
-    return {"candidate": selected, "confidence": confidence, "reason": reason}
+    
+    score = None
+    if selected is not None:
+        score = round(similarity_score(
+            request.get("account_name_submitted"),
+            selected.get("company_name"),
+        ), 3)
+
+    return {"candidate": selected, "confidence": confidence,
+            "reason": reason, "name_similarity_score": score}

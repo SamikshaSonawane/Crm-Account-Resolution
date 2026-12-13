@@ -65,4 +65,10 @@ out = mark_incomplete(inc)
 assert out[0]["request_status"] == "Incomplete - Returned to Sales Rep"
 assert inc[0]["request_status"] == "New"  # original untouched
 
+rows = [{"account_name_submitted": "Adobe", "request_status": "NEW"}]
+eligible, incomplete, skipped = split_intake_rows(rows)
+
+assert len(eligible) == 1
+assert eligible[0]["request_status"] == "New"
+
 print("All checks passed")

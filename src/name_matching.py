@@ -14,6 +14,14 @@ def strip_legal_suffixes(name):
         words.pop()
     return " ".join(words)
 
+def similarity_score(submitted, candidate):
+    """Character ratio (0 to 1) on normalized, suffix-stripped names."""
+    s = strip_legal_suffixes(submitted)
+    c = strip_legal_suffixes(candidate)
+    if s == "" or c == "":
+        return 0.0
+    return SequenceMatcher(None, s, c).ratio()
+
 
 def name_hit_layer(submitted, candidate):
     """Return 'exact', 'suffix', 'fuzzy', or None."""
@@ -32,6 +40,6 @@ def name_hit_layer(submitted, candidate):
     # fuzzy: containment OR character ratio
     if set(stripped_s.split()) <= set(stripped_c.split()):
         return "fuzzy"
-    if SequenceMatcher(None, stripped_s, stripped_c).ratio() >= FUZZY_RATIO_CUTOFF:
+    if SequenceMatcher(None, stripped_s, stripped_c).ratio() >= FUZZY_RATIO_CUTOFF: ##    if similarity_score(submitted, candidate) >= FUZZY_RATIO_CUTOFF:
         return "fuzzy"
     return None

@@ -46,9 +46,13 @@ def split_intake_rows(records):
 
         status = str(record.get("request_status", "")).strip()
 
-        if status != NEW_STATUS:
+        if status.lower() != NEW_STATUS.lower():
             skipped.append(item)
-        elif is_blank(record.get("account_name_submitted", "")):
+            continue  # only process new requests
+
+        item["request_status"] = NEW_STATUS  # normalize capitalization
+
+        if is_blank(record.get("account_name_submitted", "")):
             incomplete.append(item)
         else:
             eligible.append(item)
