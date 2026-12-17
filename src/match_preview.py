@@ -44,7 +44,7 @@ for row in rows:
 
     risk = check_all_accounts(chosen, accounts)                   # NEW
     api_class = ""  # NEW: API not connected yet, so blank for now
-    status = decide_final_status(                                  # NEW
+    status, reason = decide_final_status(                                  # NEW
         result["confidence"], api_class, risk["duplicate_risk"]
     )
 
@@ -56,3 +56,4 @@ for row in rows:
     print(f"  duplicate_risk: {risk['duplicate_risk'] or '(blank = not checked)'}")   # NEW
     print(f"  matched_sf_id:  {risk['matched_salesforce_id'] or '-'}")                # NEW
     print(f"  final_status:   {status}")                                              # NEW
+    print(f"  review_reason:  {reason}")                                              # NEW
