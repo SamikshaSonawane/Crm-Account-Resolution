@@ -5,6 +5,7 @@ from select_candidate import select_candidate
 from duplicate_check import check_all_accounts      # NEW
 from final_status import decide_final_status        # NEW
 from sheets_client import get_workbook
+from enrich import enrich
 
 REFERENCE_COLUMNS = ["candidate_id", "company_name", "domain", "industry", "country"]
 ACCOUNT_COLUMNS = ["salesforce_id", "company_name", "website"]   # NEW: columns the code reads
@@ -43,10 +44,14 @@ for row in rows:
     chosen = result["candidate"]
 
     risk = check_all_accounts(chosen, accounts)                   # NEW
-    api_class = ""  # NEW: API not connected yet, so blank for now
+    api_class, body, skip_note = enrich(chosen, risk["duplicate_risk"])
     status, reason = decide_final_status(                                  # NEW
         result["confidence"], api_class, risk["duplicate_risk"]
     )
+
+    if skip_note:
+        reason = f"{reason} | {skip_note}"
+    print(f"  api_class:      {api_class or '(not called)'}")
 
     print(f"\n{row['request_id']} {row['account_name_submitted']}")
     print(f"  confidence:     {result['confidence'] or 'No Match'}")
