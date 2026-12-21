@@ -34,6 +34,8 @@ def dry_fetch(domain):
 
 fetch_fn = CappedFetch(fetch_company, MAX_CALLS) if live else dry_fetch
 
+
+
 for row in rows:
     if row["duplicate_intake_flag"] == "Yes":
         continue
@@ -45,16 +47,20 @@ for row in rows:
     before = len(attempted)
     
     try:
-        enrich(chosen, risk["duplicate_risk"], fetch=fetch_fn)
+        api_class, body, skip_note = enrich(chosen, risk["duplicate_risk"], fetch=fetch_fn)
     except CallCapReached:
         print(f"Call cap reached ({row['request_id']}). Stopping further calls.")
         break
 
 
     if len(attempted) > before:
-
-        # YOU WRITE: print "WOULD CALL: <request_id> <domain>"
-        # (hint: the domain you need is the last item in `attempted`)
         print(f"WOULD CALL: {row['request_id']} {attempted[-1]}")
+    elif api_class:
+        print(f"CALLED: {row['request_id']} {chosen['domain']} -> {api_class}")
+    elif skip_note:
+        print(f"SKIPPED: {row['request_id']} {skip_note}")
 
-print(f"\nWould make {len(attempted)} call(s). DRY RUN: nothing was sent.")
+if live:
+    print(f"\nLIVE RUN: {fetch_fn.calls} call(s) made. ")
+else:
+    print(f"\nWould make {len(attempted)} call(s). DRY RUN: nothing was sent.")
