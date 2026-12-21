@@ -34,7 +34,6 @@ def dry_fetch(domain):
 
 fetch_fn = CappedFetch(fetch_company, MAX_CALLS) if live else dry_fetch
 
-
 for row in rows:
     if row["duplicate_intake_flag"] == "Yes":
         continue
@@ -44,7 +43,13 @@ for row in rows:
     risk = check_all_accounts(chosen, accounts)
 
     before = len(attempted)
-    enrich(chosen, risk["duplicate_risk"], fetch=dry_fetch)
+    
+    try:
+        enrich(chosen, risk["duplicate_risk"], fetch=fetch_fn)
+    except CallCapReached:
+        print(f"Call cap reached ({row['request_id']}). Stopping further calls.")
+        break
+
 
     if len(attempted) > before:
 
