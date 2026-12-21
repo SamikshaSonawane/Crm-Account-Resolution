@@ -50,6 +50,9 @@ for row in rows:
         api_class, body, skip_note = enrich(chosen, risk["duplicate_risk"], fetch=fetch_fn)
     except CallCapReached:
         print(f"Call cap reached ({row['request_id']}). Stopping further calls.")
+        for r in rows[rows.index(row):]:
+            if r["duplicate_intake_flag"] == "No":
+                print(f"NOT PROCESSED: {r['request_id']}")
         break
 
 
