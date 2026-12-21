@@ -1,10 +1,15 @@
+import sys
 from intake_reader import (
     check_headers, split_intake_rows, assign_request_ids, flag_duplicate_intake,
 )
 from select_candidate import select_candidate
 from duplicate_check import check_all_accounts
-from enrich import enrich
+from enrich import CallCapReached, enrich, CallCapReached, CappedFetch
 from sheets_client import get_workbook
+from abstract_client import fetch_company
+
+MAX_CALLS = 3
+live = "--call" in sys.argv
 
 wb = get_workbook()
 intake = wb.worksheet("Intake_Requests")
@@ -26,6 +31,8 @@ attempted = []   # domains that enrich tried to fetch
 def dry_fetch(domain):
     attempted.append(domain)
     return None, None, "dry run"   # no API call is made
+
+fetch_fn = CappedFetch(fetch_company, MAX_CALLS) if live else dry_fetch
 
 
 for row in rows:
