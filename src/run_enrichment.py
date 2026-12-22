@@ -7,9 +7,11 @@ from duplicate_check import check_all_accounts
 from enrich import CallCapReached, enrich, CallCapReached, CappedFetch
 from sheets_client import get_workbook
 from abstract_client import fetch_company
+from final_status import decide_final_status
 
 MAX_CALLS = 3
 live = "--call" in sys.argv
+
 
 wb = get_workbook()
 intake = wb.worksheet("Intake_Requests")
@@ -32,7 +34,15 @@ def dry_fetch(domain):
     attempted.append(domain)
     return None, None, "dry run"   # no API call is made
 
-fetch_fn = CappedFetch(fetch_company, MAX_CALLS) if live else dry_fetch
+def live_fetch(domain):
+    status_code, body, error = fetch_company(domain)  # make the real call
+    print(f"  API: {domain} status={status_code} error={error or '-'}")
+    if body:                               # only when there is data
+        for field in ["company_name", "industry", "country"]:
+            print(f"    {field}: {body.get(field)}")
+    return status_code, body, error                            # same three things enrich expects
+
+fetch_fn = CappedFetch(live_fetch, MAX_CALLS) if live else dry_fetch
 
 
 
@@ -62,6 +72,11 @@ for row in rows:
         print(f"CALLED: {row['request_id']} {chosen['domain']} -> {api_class}")
     elif skip_note:
         print(f"SKIPPED: {row['request_id']} {skip_note}")
+
+    if live:
+        status, reason = decide_final_status(result["confidence"], api_class, risk["duplicate_risk"])
+        print(f"\n{row['request_id']} FINAL: {status} | {reason}")
+    
 
 if live:
     print(f"\nLIVE RUN: {fetch_fn.calls} call(s) made. ")
