@@ -1,6 +1,6 @@
 import sys
 from intake_reader import (
-    check_headers, split_intake_rows, assign_request_ids, flag_duplicate_intake,
+    split_intake_rows, assign_request_ids, flag_duplicate_intake,
 )
 from select_candidate import select_candidate
 from duplicate_check import check_all_accounts
@@ -8,6 +8,7 @@ from enrich import CallCapReached, enrich, CallCapReached, CappedFetch
 from sheets_client import get_workbook
 from abstract_client import fetch_company
 from final_status import decide_final_status
+from sheet_checks import check_columns
 
 MAX_CALLS = 3
 live = "--call" in sys.argv
@@ -18,7 +19,15 @@ intake = wb.worksheet("Intake_Requests")
 reference = wb.worksheet("Candidate_Company_Reference")
 accounts_ws = wb.worksheet("Existing_Salesforce_Accounts")
 
-check_headers(intake.row_values(1))
+INTAKE_COLUMNS = ["request_id", "account_name_submitted", "industry_submitted", "country_submitted", "submitted_by", "request_status"]
+REFERENCE_COLUMNS = ["candidate_id", "company_name", "domain", "industry", "country"]
+ACCOUNT_COLUMNS = ["salesforce_id", "company_name", "website"]
+
+check_columns(intake.row_values(1), INTAKE_COLUMNS, "Intake_Requests")
+check_columns(reference.row_values(1), REFERENCE_COLUMNS, "Candidate_Company_Reference")
+check_columns(accounts_ws.row_values(1), ACCOUNT_COLUMNS, "Existing_Salesforce_Accounts")
+
+#check_headers(intake.row_values(1))
 records = intake.get_all_records()
 candidates = reference.get_all_records()
 accounts = accounts_ws.get_all_records()

@@ -30,7 +30,7 @@ print("All checks passed for test 2")
 # Test 3: candidate is None (never checked).
 result = check_all_accounts(None, accounts)
 assert result["duplicate_risk"] == ""
-assert result["matched_salesforce_id"] == ""
+assert result["matched_salesforce_id"] == ""    
 
 print("All checks passed for test 3")
 
