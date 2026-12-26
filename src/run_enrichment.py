@@ -1,6 +1,6 @@
 import sys
 from intake_reader import (
-    split_intake_rows, assign_request_ids, flag_duplicate_intake,
+    split_intake_rows, flag_duplicate_intake, is_blank
 )
 from select_candidate import select_candidate
 from duplicate_check import check_all_accounts
@@ -33,8 +33,17 @@ candidates = reference.get_all_records()
 accounts = accounts_ws.get_all_records()
 
 eligible, _, _ = split_intake_rows(records)
-existing_ids = [r.get("request_id", "") for r in records]
-rows = flag_duplicate_intake(assign_request_ids(eligible, existing_ids))
+
+missing_rows = []
+for row in eligible:
+    if is_blank(row.get("request_id")):
+        missing_rows.append(row["sheet_row"])
+
+if missing_rows:
+    raise ValueError(f"Missing request_id on sheet rows {missing_rows}. Run run_intake.py --write first.")
+print("No rows found with blank IDs")
+
+rows = flag_duplicate_intake(eligible)
 
 attempted = []   # domains that enrich tried to fetch
 
