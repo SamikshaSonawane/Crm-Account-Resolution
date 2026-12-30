@@ -40,5 +40,15 @@ print("city:", repr(result["api_city"]))
 print("industry:", repr(result["api_industry"]))
 assert result["api_city"] == "", "F"
 
+from results_store import classification_field
+
+old = {"api_response_classification": "Successful Match"}
+
+# called now
+assert classification_field("No Match", None, False) == {"api_response_classification": "No Match"}
+# reused
+assert classification_field("", old, True) == {"api_response_classification": "Successful Match"}
+# stored row exists, not reused, no call
+assert classification_field("", old, False) == {"api_response_classification": ""}
 
 print("All checks passed")

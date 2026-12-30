@@ -19,3 +19,11 @@ def api_fields(body, stored_row, reuse_stored):
         else:
             result[api_field] = ""  
     return result
+
+def classification_field(api_class, stored_row, reuse_stored):
+    # 1. reused and there is a stored row -> take the stored value
+    if reuse_stored and stored_row:
+        return {"api_response_classification": stored_row.get("api_response_classification", "")}
+
+    # 2. otherwise -> use api_class (it is already "" if we never called)
+    return {"api_response_classification":api_class}
