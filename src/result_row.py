@@ -1,3 +1,5 @@
+from results_store import api_fields, classification_field
+
 def candidate_fields(result):
     candidate = result["candidate"] or {}
     score = result["name_similarity_score"]
@@ -21,3 +23,12 @@ def outcome_fields(risk, status, reason, skip_note):
         "matched_salesforce_id": risk["matched_salesforce_id"],
         "final_status": status
     }
+
+def build_result_row(request_id, result, risk, status, reason, skip_note,
+                     api_class, body, stored_row, reuse_stored, processed_at):
+    return {"request_id": request_id, 
+                **candidate_fields(result), 
+                **outcome_fields(risk, status, reason, skip_note),
+                **api_fields(body, stored_row, reuse_stored),
+                **classification_field(api_class,stored_row,reuse_stored),
+                "processed_at":processed_at}
