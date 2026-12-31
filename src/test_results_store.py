@@ -51,4 +51,20 @@ assert classification_field("", old, True) == {"api_response_classification": "S
 # stored row exists, not reused, no call
 assert classification_field("", old, False) == {"api_response_classification": ""}
 
+from results_store import row_values
+
+headers = ["request_id", "duplicate_risk", "review_reason"]
+row = {"request_id": "REQ-0001", "review_reason": "Check", "duplicate_risk": "High"}
+expected = ["REQ-0001","High","Check"]  # your answer to A
+assert row_values(row, headers) == expected, row_values(row, headers)
+
+# a renamed header must stop the run
+try:
+    row_values(row, ["request_id", "duplicate_risk", "Review Reason"])
+    raise AssertionError("should have raised")
+except KeyError:
+    pass
+
+print("Row order checks passed")
+
 print("All checks passed")

@@ -27,3 +27,9 @@ def classification_field(api_class, stored_row, reuse_stored):
 
     # 2. otherwise -> use api_class (it is already "" if we never called)
     return {"api_response_classification":api_class}
+
+def row_values(row, headers):
+    values = []
+    for header in headers:
+        values.append(row[header])
+    return values
