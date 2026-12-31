@@ -33,3 +33,10 @@ def row_values(row, headers):
     for header in headers:
         values.append(row[header])
     return values
+
+def target_row(rows, request_id):
+    sheet_row, _ = find_stored_row(rows,request_id)
+    if sheet_row:
+        return sheet_row
+    else:
+        return len(rows)+2

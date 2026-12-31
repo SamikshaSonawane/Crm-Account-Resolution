@@ -1,4 +1,4 @@
-from results_store import find_stored_row
+from results_store import find_stored_row,target_row
 from results_store import api_fields
 
 rows = [{"request_id": "REQ-0001"}, {"request_id": "REQ-0003"}]
@@ -66,5 +66,14 @@ except KeyError:
     pass
 
 print("Row order checks passed")
+
+
+tab = [{"request_id": "REQ-0001"}, {"request_id": "REQ-0004"}]
+
+assert target_row(tab, "REQ-0004") == 3   # already there
+assert target_row(tab, "REQ-0003") == 4   # new
+assert target_row([], "REQ-0001") == 2    # tab has only the header
+
+print("Target row checks passed")
 
 print("All checks passed")
